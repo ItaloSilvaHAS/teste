@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow Browser</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- style.css carregado POR ÚLTIMO para sobrepor Tailwind onde necessário -->
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════
+       BARRA DE ABAS (topo)
+  ════════════════════════════════ -->
+  <header id="tab-bar">
+    <!-- Botão de painel lateral -->
+    <button id="btn-extra" class="icon-btn tab-bar-btn" title="Painel lateral">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="1" y="2" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/>
+        <line x1="5" y1="2" x2="5" y2="14" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+    </button>
+
+    <div class="tab-bar-divider"></div>
+
+    <!-- Lista de abas -->
+    <div id="tabs" class="tabs-list"></div>
+
+    <!-- Nova aba -->
+    <button id="btn-new-tab" class="icon-btn tab-bar-btn new-tab-btn" title="Nova aba">
+      <i class="fas fa-plus"></i>
+    </button>
+
+    <div class="tab-bar-spacer"></div>
+  </header>
+
+  <!-- ════════════════════════════════
+       BARRA DE ENDEREÇO
+  ════════════════════════════════ -->
+  <div id="address-bar">
+    <!-- Navegação -->
+    <div class="nav-buttons">
+      <button id="btn-back" class="icon-btn nav-btn" title="Voltar" disabled>
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <button id="btn-forward" class="icon-btn nav-btn" title="Avançar" disabled>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+      <button id="btn-reload" class="icon-btn nav-btn" title="Recarregar">
+        <i class="fas fa-redo-alt"></i>
+      </button>
+    </div>
+
+    <!-- Campo de URL -->
+    <div class="url-field-wrap">
+      <i class="fas fa-search url-search-icon"></i>
+      <input
+        id="input-url"
+        type="text"
+        placeholder="Digite a pesquisa ou o endereço da Web"
+        spellcheck="false"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Botões direitos -->
+    <div class="address-right-buttons">
+      <button id="btn-favoritos" class="icon-btn nav-btn" title="Favoritos">
+        <i class="fas fa-star"></i>
+      </button>
+      <button id="btn-profile" class="icon-btn nav-btn" title="Perfil">
+        <i class="fas fa-user-circle"></i>
+      </button>
+
+      <!-- Menu hamburguer -->
+      <div class="menu-wrapper">
+        <button id="btn-menu" class="icon-btn nav-btn" title="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div id="dropdown-menu" class="dropdown hidden">
+          <div class="dropdown-section">
+            <button class="dropdown-item" id="menu-new-tab">
+              <span class="dropdown-item-left">
+                <i class="fas fa-plus"></i>
+                <span>Nova guia</span>
+              </span>
+              <span class="shortcut">Ctrl+T</span>
+            </button>
+            <button class="dropdown-item" id="menu-new-window">
+              <span class="dropdown-item-left">
+                <i class="fas fa-window-maximize"></i>
+                <span>Nova janela</span>
+              </span>
+              <span class="shortcut">Ctrl+N</span>
+            </button>
+            <button class="dropdown-item" id="menu-private-window">
+              <span class="dropdown-item-left">
+                <i class="fas fa-user-secret"></i>
+                <span>Nova janela privada</span>
+              </span>
+              <span class="shortcut">Ctrl+Shift+N</span>
+            </button>
+          </div>
+
+          <div class="dropdown-divider"></div>
+
+          <div class="dropdown-section">
+            <div class="dropdown-zoom">
+              <span>Zoom</span>
+              <div class="zoom-controls">
+                <button id="zoom-out" class="zoom-btn"><i class="fas fa-minus"></i></button>
+                <span id="zoom-level">100%</span>
+                <button id="zoom-in" class="zoom-btn"><i class="fas fa-plus"></i></button>
+                <button id="zoom-reset" class="zoom-btn"><i class="fas fa-expand-arrows-alt"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="dropdown-divider"></div>
+
+          <div class="dropdown-section">
+            <button class="dropdown-item" id="menu-favorite">
+              <span class="dropdown-item-left">
+                <i class="fas fa-star"></i>
+                <span>Favorito</span>
+              </span>
+            </button>
+            <button class="dropdown-item" id="menu-history">
+              <span class="dropdown-item-left">
+                <i class="fas fa-history"></i>
+                <span>Histórico</span>
+              </span>
+              <i class="fas fa-chevron-right chevron"></i>
+            </button>
+            <button class="dropdown-item" id="menu-downloads">
+              <span class="dropdown-item-left">
+                <i class="fas fa-download"></i>
+                <span>Downloads</span>
+              </span>
+              <span class="shortcut">Ctrl+J</span>
+            </button>
+            <button class="dropdown-item" id="menu-extensions">
+              <span class="dropdown-item-left">
+                <i class="fas fa-puzzle-piece"></i>
+                <span>Extensões</span>
+              </span>
+            </button>
+            <button class="dropdown-item" id="btn-settings">
+              <span class="dropdown-item-left">
+                <i class="fas fa-cog"></i>
+                <span>Configurações</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="dropdown-divider"></div>
+
+          <div class="dropdown-section">
+            <button class="dropdown-item" id="menu-print">
+              <span class="dropdown-item-left">
+                <i class="fas fa-print"></i>
+                <span>Imprimir</span>
+              </span>
+              <span class="shortcut">Ctrl+P</span>
+            </button>
+            <button class="dropdown-item" id="menu-save-page">
+              <span class="dropdown-item-left">
+                <i class="fas fa-save"></i>
+                <span>Salvar página como...</span>
+              </span>
+            </button>
+            <button class="dropdown-item" id="menu-translate">
+              <span class="dropdown-item-left">
+                <i class="fas fa-language"></i>
+                <span>Traduzir página</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="dropdown-divider"></div>
+
+          <div class="dropdown-section">
+            <button class="dropdown-item" id="menu-hide-sidebar">
+              <span class="dropdown-item-left">
+                <i class="fas fa-eye-slash"></i>
+                <span>Esconder barra lateral</span>
+              </span>
+            </button>
+            <button class="dropdown-item" id="btn-toggle-theme">
+              <span class="dropdown-item-left">
+                <i class="fas fa-moon"></i>
+                <span>Tema escuro</span>
+              </span>
+            </button>
+            <button class="dropdown-item" id="menu-help">
+              <span class="dropdown-item-left">
+                <i class="fas fa-question-circle"></i>
+                <span>Ajuda</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       BARRA DE FAVORITOS
+  ════════════════════════════════ -->
+  <div id="favorites-bar">
+    <span class="favorites-bar-label">Outros favoritos</span>
+    <button class="favorites-bar-action">
+      <i class="fas fa-file-import"></i>
+      Importar favoritos
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════
+       ÁREA PRINCIPAL (sidebar + conteúdo)
+  ════════════════════════════════ -->
+  <div id="main-area">
+
+    <!-- BARRA LATERAL -->
+    <nav id="sidebar">
+      <!-- IA no topo -->
+      <button id="btn-ia" class="sidebar-btn sidebar-btn-top" title="IA — Assistente">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/>
+        </svg>
+      </button>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Ferramentas centrais -->
+      <div class="sidebar-center">
+        <button id="btn-notes" class="sidebar-btn" title="Bloco de Notas">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="7" y1="8" x2="17" y2="8"/>
+            <line x1="7" y1="12" x2="17" y2="12"/>
+            <line x1="7" y1="16" x2="13" y2="16"/>
+          </svg>
+        </button>
+
+        <button id="btn-timer" class="sidebar-btn" title="Temporizador">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 2.5"/>
+            <path d="M9 3h6"/>
+            <path d="M12 3v2"/>
+          </svg>
+        </button>
+
+        <button id="btn-reader" class="sidebar-btn" title="Modo Leitura">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </button>
+
+        <button id="btn-simulados" class="sidebar-btn" title="Simulados">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 3"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Botões inferiores -->
+      <div class="sidebar-bottom">
+        <button class="sidebar-btn" title="Ajuda">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17" stroke-linecap="round" stroke-width="2.5"/>
+          </svg>
+        </button>
+        <button id="btn-more" class="sidebar-btn" title="Mais">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="5" r="1.5" fill="currentColor"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+            <circle cx="12" cy="19" r="1.5" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <main id="content-area">
+
+      <!-- NOVA ABA / HOME PAGE -->
+      <div id="home-page">
+        <!-- Fundo: imagem do lago (será a mesma imagem do design) -->
+        <div id="home-bg-wrap">
+          <img
+            id="home-bg"
+            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2070&q=80"
+            alt="Paisagem montanha com lago"
+          />
+        </div>
+
+        <!-- Centro: busca + atalhos -->
+        <div id="home-center">
+          <!-- Barra de busca -->
+          <div id="home-search-wrap">
+            <input
+              id="home-search"
+              type="search"
+              placeholder="Pesquisar na web"
+              spellcheck="false"
+              autocomplete="off"
+            />
+            <button id="home-search-btn" title="Pesquisar">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+
+          <!-- Atalhos rápidos -->
+          <div id="home-icons">
+
+            <a href="#" class="shortcut-item" data-url="https://www.youtube.com" title="YouTube">
+              <div class="shortcut-icon">
+                <i class="fab fa-youtube"></i>
+              </div>
+              <span>Youtube</span>
+            </a>
+
+            <a href="#" class="shortcut-item" data-url="https://www.radiotalk.jp" title="Talk Radio">
+              <div class="shortcut-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm-1-9v4l3.3 2 .7-1.2-2.7-1.6V10H11z"/>
+                  <path d="M7.5 6.4L6 4.9A9 9 0 0 0 3 12h2a7 7 0 0 1 2.5-5.6zM18 4.9l-1.5 1.5A7 7 0 0 1 19 12h2a9 9 0 0 0-3-7.1z"/>
+                </svg>
+              </div>
+              <span>Talk Radio</span>
+            </a>
+
+            <a href="#" class="shortcut-item" data-url="https://github.com" title="GitHub">
+              <div class="shortcut-icon">
+                <i class="fab fa-github"></i>
+              </div>
+              <span>Git Hub</span>
+            </a>
+
+            <a href="#" class="shortcut-item" data-url="https://www.pinterest.com" title="Pinterest">
+              <div class="shortcut-icon">
+                <i class="fab fa-pinterest-p"></i>
+              </div>
+              <span>Pinterest</span>
+            </a>
+
+            <a href="#" class="shortcut-item" data-url="https://drive.google.com" title="Google Drive">
+              <div class="shortcut-icon">
+                <i class="fab fa-google-drive"></i>
+              </div>
+              <span>Google Drive</span>
+            </a>
+
+            <button id="btn-add-home-icon" class="shortcut-item" title="Adicionar site">
+              <div class="shortcut-icon shortcut-add">
+                <i class="fas fa-plus"></i>
+              </div>
+              <span>Adicionar</span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Botão de layout (canto inferior direito) -->
+        <button id="btn-customize" title="Personalizar página inicial">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+            <circle cx="8" cy="6" r="2" fill="white" stroke="white"/>
+            <circle cx="16" cy="12" r="2" fill="white" stroke="white"/>
+            <circle cx="10" cy="18" r="2" fill="white" stroke="white"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- WEBVIEW (navegação web) -->
+      <div id="webview-container" class="hidden">
+        <webview
+          id="webview"
+          style="width:100%;height:100%;border:none;"
+          webpreferences="contextIsolation=yes"
+        ></webview>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ════════════════════════════════
+       MODAL OVERLAY
+  ════════════════════════════════ -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-content">
+      <button id="modal-close" title="Fechar">
+        <i class="fas fa-times"></i>
+      </button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Elementos legados (usados pelos scripts existentes — não remover) -->
+  <div id="wallpaper-container" style="display:none;">
+    <img id="wallpaper-img" style="display:none;" />
+  </div>
+  <div id="loading-overlay" style="display:none;"></div>
+  <input type="file" id="file-input" accept="image/*" style="display:none;" />
+
+  <!-- Scripts -->
+  <script src="wallpaper.js"></script>
+  <script src="tab-history-fix.js"></script>
+  <script src="context-menu.js"></script>
+  <script src="auth.js"></script>
+  <script src="tools-extras.js"></script>
+  <script src="simulados.js"></script>
+  <script src="IA/ia.js"></script>
+  <script src="settings.js"></script>
+  <script src="browser-features.js"></script>
+  <script src="app.js"></script>
+
+  <!-- O menu é controlado apenas por app.js (sem handler duplicado aqui) -->
+
+</body>
+</html>
